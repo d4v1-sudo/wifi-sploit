@@ -1,0 +1,47 @@
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+HTML.md
+address.md
+TODO.md
+LICENSE
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+venv/
+env/
+ENV/
+*.egg-info/
+
+# Logs
+*.log
+
+# Results
+results/
+*.result
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Selenium/WebDriver cache
+selenium-manager/
+webdriver/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+tests/
+*.test.py

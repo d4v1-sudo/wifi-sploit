@@ -5,4 +5,50 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: wifi_sploit_ctr
+    container_name: wifi_sploit
+    # Network mode host required to access local network targets (e.g., 192.168.1.1)
+    network_mode: "host"
+    # Capabilities needed for Chrome/Firefox sandbox
+    cap_add:
+      - SYS_ADMIN
+    # Security: drop unnecessary capabilities
+    cap_drop:
+      - ALL
+    security_opt:
+      - seccomp:unconfined  # Required for Chrome sandbox
+    # Volumes for wordlists and results
+    volumes:
+      - ./username.txt:/app/username.txt:ro
+      - ./password.txt:/app/password.txt:ro
+      - ./wordlists:/app/wordlists:ro
+      - ./results:/app/results
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2'
+    # Restart policy
+    restart: "no"
+    # Default command (override with docker-compose run)
+    command: --help
+
+  # Alternative: requests-only lightweight version
+  wifi-sploit-lite:
+    build:
+      context: .
+      dockerfile: Dockerfile.lite
+    container_name: wifi_sploit_lite
+    network_mode: "host"
+    volumes:
+      - ./username.txt:/app/username.txt:ro
+      - ./password.txt:/app/password.txt:ro
+      - ./wordlists:/app/wordlists:ro
+      - ./results:/app/results
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1'
+    restart: "no"
+    command: --help

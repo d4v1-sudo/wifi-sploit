@@ -1,3 +1,9 @@
-requests==2.22.0
-selenium==4.17.2
-requests-html
+# Core dependencies
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Selenium for browser automation (optional - for JS-heavy pages)
+selenium>=4.15.0
+
+# requests-html (legacy, used by wfs-browser.py)
+requests-html>=0.10.0

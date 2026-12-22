@@ -5,111 +5,285 @@
 </div>
 <h3 style="text-align:center;">WiFi-Sploit</h3>
 <p style="text-align:center;">
-   🔒 A login cracker for any login page
+   🔒 A login cracker for any login page — Educational/Authorized Use Only
 </p>
 
-**Checkou the new ```beta``` branch**
+**Check out the new unified CLI: `wfs_cli.py`**
+
+## ⚠️ Legal Disclaimer
+
+> **This tool is for educational and authorized security testing purposes only.**
+> 
+> - Only use on systems you own or have explicit written permission to test
+> - Unauthorized access to computer systems is illegal in most jurisdictions
+> - The authors are not responsible for any misuse or damage caused by this tool
+> - By using this software, you agree to use it responsibly and legally
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+
+---
 
 ## About
 
- - Originally made for `python2` but now just works using `python3`.
- - Originally it was made for router's login pages but it works fine in any login page site, even on internet.
+WiFi-Sploit is a credential brute-forcing tool for login pages. Originally designed for router admin interfaces, it works on any login page.
+
+**Key Features:**
+- **Three modes**: Fast `requests`-only, full `selenium` (JS support), or `auto`
+- **Unified CLI** with `argparse` — no more interactive prompts
+- **Rate limiting** (`--delay`) to avoid account lockouts
+- **Custom element selectors** (ID, name, XPath, CSS) for Selenium mode
+- **Response time anomaly detection** (timing side-channel)
+- **Fallback element finding** — tries multiple strategies automatically
+- **Docker support** — lightweight and full Selenium images
+- **Connection reuse** — HTTP session pooling for speed
+
+---
 
 ## Prerequisites
 
-1. Your laptop/computer must be **connected to the Wi-Fi** network whose router or site login page will be pentested.
-2. A laptop/computer that has `Python 3.x` installed.
+1. **Target access**: You must be connected to the target network (Wi-Fi/LAN)
+2. **Python 3.8+** 
+3. **For Selenium mode**: Firefox or Chrome + WebDriver (handled automatically in Docker)
 
-### How to install Python/Python3
+### Install Python
+- Windows: [python.org/downloads/windows](https://www.python.org/downloads/windows/)
+- macOS: [python.org/downloads/macos](https://www.python.org/downloads/macos/)
+- Linux: Pre-installed or `apt install python3`
 
-- [Windows](https://www.python.org/downloads/windows/)
-- [MacOS](https://www.python.org/downloads/macos/)
-- Linux/Unix (Well.. python comes preinstalled on most Linux distributions. Otherwise, you can download it [here](https://www.python.org/downloads/source/))
+---
 
-<br />
+## Installation
 
-## About the Scripts
-
-Wifi-Sploit provides three scripts:
-
-### wfs.py
-
-- This script performs password brute-forcing on a login page.
-- Initially designed for router login pages but works on any login page of a website.
-- Requires Python 3.x
-- Usage: `python3 wfs.py`.
-- Before running, ensure you have the router's IP address, usernames, and passwords.
-
-### wfs-browser.py
-
-- Utilizes Selenium to interact with login pages through a web browser.
-- Also designed for router login pages but adaptable to other websites' login pages.
-- Requires Python 3.x and Selenium WebDriver.
-- Predefined elements with `name` attributes: `username` for user and `password` for password
-- Usage: `python3 wfs-browser.py`.
-
-### wfs-browser-input.py
-
-- Another Selenium-based script but with customizable HTML element names.
-- Offers more flexibility in specifying HTML element names for username, password, and submit button.
-- Useful when the default element names don't match the target webpage's structure.
-- Requires Python 3.x and Selenium WebDriver.
-- Usage: `python3 wfs-browser-input.py`.
-- Allows users to specify HTML element names for username, password, and submit button.
-
-<br />
-
-## Before Running the `wfs-browser.py` and `wfs-browser-input.py`:
-
-- On linux:
+### Option 1: Local (pip)
 ```bash
-chmod +x /PATH-TO/selenium/webdriver/common/linux/selenium-manager
-```
-- On windows: just to be sure, run the scripts as administrator
-
-## Running the Scripts
-
-1. Clone this repository:
-```bash
-git clone https://github.com/kevinadhiguna/wifi-sploit.git
-```
-
-2. Change directory to `wifi-sploit`:
-```bash
+git clone https://github.com/d4v1-sudo/wifi-sploit.git
 cd wifi-sploit
-```
-
-3. Install dependencies:
-```bash
 pip install -r requirements.txt
 ```
-or
+
+### Option 2: Docker (Recommended for Selenium)
 ```bash
-pip3 install -r requirements.txt
+# Full version (Firefox + Chrome + Selenium)
+docker-compose build wifi-sploit
+
+# Lightweight (requests-only, ~100MB)
+docker-compose build wifi-sploit-lite
 ```
 
-4. Run the desired script:
-   - For `wfs.py`: `python3 wfs.py`
-   - For `wfs-browser.py`: `python3 wfs-browser.py`
-   - For `wfs-browser-input.py`: `python3 wfs-browser-input.py`
+---
 
-<br />
+## Quick Start
 
-## Additional Notes
+### 1. Find Target IP
+```bash
+# Linux/macOS
+ip route show | grep -i 'default via' | awk '{print $3}'
 
-- It is recommended to check out the `address.md` file for the Wi-Fi router's IP address before running the scripts.
-- Default usernames and passwords for Wi-Fi routers can be found in the `username.txt` and `password.txt` files, respectively.
-- **Important:** The logic implemented in the codes that tells whether a login was successful or not is the absence of a phrase or word in the "expression" set in the codes, so make sure that the phrase that represents a login error on your login page is there and make sure that there are no conflicts with the HTML code, as some words may persist in the HTML even if the login is successful. See more at [HTML.md](HTML.md)
-- Make sure to put the correct inputs in `wfs-browser-input.py` for the code to work correctly, See more at [HTML.md](HTML.md)
-- Remember, these tools are for educational purposes only. Misuse is not condoned.
+# Windows
+ipconfig | findstr "Default Gateway"
+```
+Common router IPs: `192.168.1.1`, `192.168.0.1`, `10.0.0.1`, `192.168.1.254`
 
-<br />
-<hr />
+See [address.md](address.md) for brand-specific defaults.
 
-## Disclaimer
+### 2. Prepare Wordlists
+Default files included:
+- `username.txt` — Common admin usernames
+- `password.txt` — Common default passwords
 
-<b>I am not responsible for any misuse. These tools are only for educational purposes.</b>
+Or create your own (one per line):
+```bash
+echo -e "admin\nroot\nuser" > my_users.txt
+echo -e "admin\npassword\n123456" > my_pass.txt
+```
 
-<br />
+### 3. Run Attack
 
-![Hello !](https://api.visitorbadge.io/api/VisitorHit?user=kevinadhiguna&repo=wifi-sploit&label=thanks%20for%20dropping%20in%20!&labelColor=%23000000&countColor=%23FFFFFF)
+**Basic (requests-only, fastest):**
+```bash
+python3 wfs_cli.py -u http://192.168.1.1 -U username.txt -P password.txt
+```
+
+**With rate limiting (recommended):**
+```bash
+python3 wfs_cli.py -u http://192.168.1.1 -U users.txt -P pass.txt --delay 2
+```
+
+**Selenium mode (JS-heavy pages):**
+```bash
+python3 wfs_cli.py -u http://192.168.1.1 --mode selenium -U users.txt -P pass.txt
+```
+
+**Custom HTML elements (Selenium):**
+```bash
+python3 wfs_cli.py -u http://192.168.1.1 --mode selenium \
+  --username-by id --username-value "user_input" \
+  --password-by id --password-value "pass_input" \
+  --button-by xpath --button-value "//button[@type='submit']" \
+  -U users.txt -P pass.txt
+```
+
+**Docker (full Selenium):**
+```bash
+docker-compose run --rm wifi-sploit \
+  -u http://192.168.1.1 --mode selenium -U users.txt -P pass.txt
+```
+
+**Docker (lightweight):**
+```bash
+docker-compose run --rm wifi-sploit-lite \
+  -u http://192.168.1.1 -U users.txt -P pass.txt
+```
+
+---
+
+## CLI Reference
+
+```
+usage: wfs_cli.py [-h] -u URL [-U USERS] [-P PASSWORDS] [--mode {requests,selenium,auto}]
+                  [--browser {firefox,chrome}] [--no-headless]
+                  [--username-by {id,name,xpath,css,class,tag}] [--username-value VALUE]
+                  [--password-by {id,name,xpath,css,class,tag}] [--password-value VALUE]
+                  [--button-by {id,name,xpath,css,class,tag}] [--button-value VALUE]
+                  [--delay DELAY] [--timeout TIMEOUT] [--verify-ssl]
+                  [--expr EXPR] [--stop-on-error]
+
+Required:
+  -u, --url URL              Target login page URL (e.g., http://192.168.1.1/login.html)
+
+Wordlists:
+  -U, --users FILE           Usernames wordlist (default: username.txt)
+  -P, --passwords FILE       Passwords wordlist (default: password.txt)
+
+Mode:
+  --mode {requests,selenium,auto}
+                             Attack mode (default: auto)
+  --browser {firefox,chrome} Browser for selenium mode (default: firefox)
+  --no-headless              Show browser window (debugging)
+
+Element Selectors (Selenium only):
+  --username-by STRATEGY     Locator: id, name, xpath, css, class, tag
+  --username-value VALUE     Element identifier
+  --password-by STRATEGY     Locator: id, name, xpath, css, class, tag
+  --password-value VALUE     Element identifier
+  --button-by STRATEGY       Locator: id, name, xpath, css, class, tag
+  --button-value VALUE       Element identifier
+
+Timing:
+  --delay SECONDS            Delay between attempts (default: 0)
+  --timeout SECONDS          Request/page timeout (default: 10)
+
+SSL/Security:
+  --verify-ssl               Verify SSL certificates (default: false)
+
+Detection:
+  --expr EXPRESSION          Custom error expression (repeatable)
+  --stop-on-error            Stop on request errors
+
+Examples:
+  # Basic
+  wfs_cli.py -u http://192.168.1.1
+  
+  # With custom wordlists + delay
+  wfs_cli.py -u http://192.168.1.1 -U my_users.txt -P my_pass.txt --delay 1.5
+  
+  # Selenium with custom elements
+  wfs_cli.py -u http://router/login --mode selenium \
+    --username-by name --username-value "usr" \
+    --password-by name --password-value "pwd" \
+    --button-by css --button-value ".login-btn"
+  
+  # Custom error expressions
+  wfs_cli.py -u http://target --expr "login failed" --expr "invalid credentials"
+```
+
+---
+
+## Scripts Overview
+
+| Script | Mode | Use Case |
+|--------|------|----------|
+| `wfs_cli.py` | **All** | **Main unified CLI (recommended)** |
+| `wfs.py` | Requests | Legacy simple script |
+| `wfs-browser.py` | Selenium (Firefox) | Legacy with auto-fallback |
+| `wfs-browser-input.py` | Selenium + Custom Elements | Legacy v1 |
+| `wfs-browser-input-2.0.py` | Selenium + Fallbacks + Timing | Legacy v2 (most features) |
+
+> **Note**: The legacy scripts are kept for compatibility. Use `wfs_cli.py` for new work.
+
+---
+
+## How Success Detection Works
+
+The tool detects **failed** logins by searching for error expressions in the response:
+- Default: `error`, `incorrect`, `failure`, `try`, `again`, `invalid`, `denied`, `unauthorized`
+- **Success = none of these expressions found** in the response
+- Add custom expressions with `--expr "your error text"`
+
+**Important**: Ensure your target's error message contains one of these words. Some pages show "Invalid credentials" — add `--expr "credentials"`.
+
+See [HTML.md](HTML.md) for examples.
+
+---
+
+## Docker Usage
+
+### Build
+```bash
+# Full (Selenium + Firefox + Chrome) ~1.5GB
+docker-compose build wifi-sploit
+
+# Lite (requests only) ~100MB
+docker-compose build wifi-sploit-lite
+```
+
+### Run
+```bash
+# Interactive (host network needed for local IPs)
+docker-compose run --rm wifi-sploit -u http://192.168.1.1 --mode selenium
+
+# With custom wordlists
+docker-compose run --rm -v $(pwd)/wordlists:/app/wordlists wifi-sploit \
+  -u http://192.168.1.1 -U /app/wordlists/users.txt -P /app/wordlists/pass.txt
+```
+
+**Note**: `network_mode: host` is required to access LAN IPs like `192.168.x.x`.
+
+---
+
+## Security Features
+
+- **Rate limiting** (`--delay`) — Prevents account lockouts
+- **Timeout** (`--timeout`) — Prevents hanging on slow targets
+- **SSL verification** (`--verify-ssl`) — Optional cert validation
+- **Non-root Docker user** — Container runs as `wfsuser`
+- **Capability dropping** — Minimal Linux capabilities
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Ensure code passes basic linting
+5. Submit a PR
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
+
+---
+
+## Acknowledgments
+
+- Default wordlists compiled from public router default credentials
+- Selenium team for browser automation
+- Requests team for HTTP library
+
+---
+
+**Remember**: Only test systems you own or have permission to test. Unauthorized access is a crime.

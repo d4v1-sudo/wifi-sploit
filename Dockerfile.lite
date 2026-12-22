@@ -1,0 +1,24 @@
+# Lightweight Dockerfile for WiFi-Sploit (requests-only mode)
+# No Selenium, no browsers - much smaller image
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Copy requirements first for better caching
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Copy only necessary files for requests mode
+COPY wfs_cli.py .
+COPY wfs.py .
+COPY username.txt .
+COPY password.txt .
+COPY LICENSE .
+
+# Create non-root user
+RUN useradd -m -s /bin/bash wfsuser && chown -R wfsuser:wfsuser /app
+USER wfsuser
+
+ENTRYPOINT ["python3", "wfs_cli.py"]
+CMD ["--help"]
